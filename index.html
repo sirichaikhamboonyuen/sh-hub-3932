@@ -131,14 +131,8 @@
             return;
         }
 
-        const ok = await probe(url);
-        if (ok) {
-            window.location.href = url;
-        } else {
-            fail(url, label, label === "ในบ้าน"
-                ? "ไม่พบระบบผ่าน Wi-Fi ในบ้าน หากอยู่นอกบ้านให้เลือก \"อยู่นอกบ้าน\""
-                : "ไม่พบระบบผ่าน Tailscale กรุณาเปิดแอป Tailscale ให้เชื่อมต่อก่อนแล้วลองใหม่");
-        }
+        // เปิดตรงๆ ไม่ตรวจล่วงหน้า (การตรวจจากหน้า HTTPS ไป HTTP โดนเบราว์เซอร์บล็อก ทำให้ตรวจพลาด)
+        window.location.href = url;
     }
 
     let lastTarget = null;
