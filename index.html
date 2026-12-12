@@ -89,8 +89,8 @@
         <div id="errorState" class="hidden">
             <div class="badge-error">❌ ไม่สามารถเข้าได้</div>
             <p id="errorText" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5;"></p>
+            <button id="retryBtn" class="btn-action btn-away"><i class="ph ph-arrows-clockwise"></i> ลองเชื่อมต่ออีกครั้ง</button>
             <button id="backBtn" class="btn-action btn-back"><i class="ph ph-arrow-left"></i> กลับไปเลือกเมนู</button>
-            <a id="forceLink" href="#" class="link-force">ลองเข้าโดยตรงอยู่ดี</a>
         </div>
     </div>
 </div>
@@ -141,14 +141,19 @@
         }
     }
 
+    let lastTarget = null;
+
     function fail(url, label, message) {
+        lastTarget = { url, label };
         $('errorText').innerText = message;
-        $('forceLink').href = url;
         show('errorState');
     }
 
     $('homeBtn').addEventListener('click', () => connect(LOCAL_LAN_URL, "ในบ้าน"));
     $('awayBtn').addEventListener('click', () => connect(TAILSCALE_URL, "Tailscale"));
+    $('retryBtn').addEventListener('click', () => {
+        if (lastTarget) connect(lastTarget.url, lastTarget.label);
+    });
     $('backBtn').addEventListener('click', () => show('menuState'));
 
     // กดย้อนกลับจากหน้าเซิร์ฟเวอร์แล้วให้กลับมาที่เมนู
