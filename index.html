@@ -132,6 +132,16 @@
         }
 
         // เปิดตรงๆ ไม่ตรวจล่วงหน้า (การตรวจจากหน้า HTTPS ไป HTTP โดนเบราว์เซอร์บล็อก ทำให้ตรวจพลาด)
+        // ถ้าเปิดสำเร็จ หน้านี้จะถูกแทนที่ทันที ตัวจับเวลาจึงไม่ทำงาน
+        // ถ้าหน้ายังอยู่หลังครบเวลา แปลว่าเข้าไม่ได้ ให้ยกเลิกการโหลดแล้วแจ้งผู้ใช้
+        const NAV_TIMEOUT_MS = 8000;
+        clearTimeout(window._navTimer);
+        window._navTimer = setTimeout(() => {
+            try { window.stop(); } catch (e) {}
+            fail(url, label, label === "ในบ้าน"
+                ? "ไม่พบระบบผ่าน Wi-Fi ในบ้าน หากอยู่นอกบ้านให้เลือก \"อยู่นอกบ้าน\""
+                : "ไม่พบระบบผ่าน Tailscale กรุณาเปิดแอป Tailscale ให้เชื่อมต่อก่อนแล้วลองใหม่");
+        }, NAV_TIMEOUT_MS);
         window.location.href = url;
     }
 
@@ -151,7 +161,10 @@
     $('backBtn').addEventListener('click', () => show('menuState'));
 
     // กดย้อนกลับจากหน้าเซิร์ฟเวอร์แล้วให้กลับมาที่เมนู
-    window.addEventListener('pageshow', () => show('menuState'));
+    window.addEventListener('pageshow', () => {
+        clearTimeout(window._navTimer);
+        show('menuState');
+    });
 </script>
 </body>
 </html>
